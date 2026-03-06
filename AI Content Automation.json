@@ -1,0 +1,456 @@
+{
+  "name": "AI Content Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a content planner. Return ONLY valid JSON with fields: content_type and outline.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Create a content plan for this topic: {{$json.Topic}}\"\n    }\n  ],\n  \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "235801ce-22d6-46e4-813b-ef244a10cb63",
+      "name": "HTTP Request",
+      "credentials": {
+        "groqApi": {
+          "id": "imbV1JxUBe9JsGsV",
+          "name": "Groq account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1kV36xNKSEpyhbhj-FF7IcKlf5zLNeyYuVPSDxDDflHE",
+          "mode": "list",
+          "cachedResultName": "RailwayAgent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kV36xNKSEpyhbhj-FF7IcKlf5zLNeyYuVPSDxDDflHE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kV36xNKSEpyhbhj-FF7IcKlf5zLNeyYuVPSDxDDflHE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e1fe71d1-f687-47ce-8923-8914cbf4c4b9",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "u9Dm7TkZPQNP1Loo",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.choices[0].message.content;\n\n// remove markdown formatting if present\nconst clean = text.replace(/```json|```/g, \"\").trim();\n\nconst parsed = JSON.parse(clean);\n\nreturn [\n {\n  json: parsed\n }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e1115a87-500b-49bb-8eec-abf644846b23",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json[\"content_type\"]}}",
+                    "rightValue": "blog",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d1bd3e90-fed0-415b-86d7-f7c8ad6ccdd7"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f4a43a14-b21d-4722-ac39-f36066cada0d",
+                    "leftValue": "={{$json[\"content_type\"]}}",
+                    "rightValue": "linkedin_post",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6eb60825-688a-4b59-bcd5-94dc1ee7a485",
+                    "leftValue": "={{$json[\"content_type\"]}}",
+                    "rightValue": "twitter",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        -528
+      ],
+      "id": "f1db10f5-dee9-431a-bbcc-bae5c01931cd",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n \"model\": \"llama3-70b-8192\",\n \"messages\": [\n  {\n   \"role\": \"system\",\n   \"content\": \"You are a professional blog writer.\"\n  },\n  {\n   \"role\": \"user\",\n   \"content\": \"Write a detailed blog using these sections: {{$json.sections}}. Topic: {{$json.topic}}\"\n  }\n ],\n \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        848,
+        -224
+      ],
+      "id": "b6a5faf7-9937-46d3-ac9e-61758a859898",
+      "name": "Groq Blog Writer"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n \"model\": \"llama3-70b-8192\",\n \"messages\": [\n  {\n   \"role\": \"system\",\n   \"content\": \"You are a professional blog writer.\"\n  },\n  {\n   \"role\": \"user\",\n   \"content\": \"Write a detailed blog using these sections: {{$json.sections}}. Topic: {{$json.topic}}\"\n  }\n ],\n \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        864,
+        -16
+      ],
+      "id": "f3eec571-0835-4ead-8f46-0a4ca8c63a1e",
+      "name": "Groq LinkedIn Writer"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n \"model\": \"llama3-70b-8192\",\n \"messages\": [\n  {\n   \"role\": \"system\",\n   \"content\": \"You are a social media copywriter.\"\n  },\n  {\n   \"role\": \"user\",\n   \"content\": \"Write a viral Twitter thread about {{$json.topic}} using {{$json.sections}}.\"\n  }\n ],\n \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        864,
+        192
+      ],
+      "id": "87d90ebb-2eba-4868-bba1-e4435a75ee29",
+      "name": "Groq Twitter Writer"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n \"model\": \"llama3-70b-8192\",\n \"messages\": [\n  {\n   \"role\": \"system\",\n   \"content\": \"You are a content quality reviewer. Score the content from 1-10 based on clarity, engagement, grammar, and usefulness. Respond ONLY in JSON like {\\\"score\\\":8,\\\"feedback\\\":\\\"text\\\"}\"\n  },\n  {\n   \"role\": \"user\",\n   \"content\": \"Review this content and give score:\\n\\n{{$json.choices[0].message.content}}\"\n  }\n ],\n \"temperature\": 0.2\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        -224
+      ],
+      "id": "ddf106f9-c263-4afe-8453-80fc908b3fda",
+      "name": "Groq QA Checker"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const response = $json.choices[0].message.content;\n\nlet parsed;\n\ntry {\n  parsed = JSON.parse(response);\n} catch (e) {\n  return [{ json: { error: \"Invalid JSON\", raw: response } }];\n}\n\nreturn [\n{\n  json: {\n    score: parsed.score,\n    feedback: parsed.feedback\n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -224
+      ],
+      "id": "a98f99a5-1ebe-4f3f-a74b-81e1807c99c2",
+      "name": "Extract Score"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "69247dab-b12a-4197-a8a7-ff276a9e4698",
+              "leftValue": "{{$json.score}}",
+              "rightValue": "7",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        -224
+      ],
+      "id": "7d365c9e-6c5a-4830-9533-6ac35a2b6d24",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegra.ph/createPage",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "8692026417:AAFQ5LaJIcfTPPTTj3v6cRPVhneraD1qPpk"
+            },
+            {
+              "name": "title",
+              "value": "{{$json.topic}}"
+            },
+            {
+              "name": "content",
+              "value": "[{\"tag\":\"p\",\"children\":[\"{{$json.content}}\"]}]"
+            },
+            {
+              "name": "return_content",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1680,
+        -128
+      ],
+      "id": "2762ce18-3252-4c43-af12-adf0ca83acc7",
+      "name": "Telegraph Publish"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Groq Blog Writer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Groq LinkedIn Writer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Groq Twitter Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Blog Writer": {
+      "main": [
+        [
+          {
+            "node": "Groq QA Checker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq QA Checker": {
+      "main": [
+        [
+          {
+            "node": "Extract Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Score": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Groq Blog Writer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegraph Publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 300
+  },
+  "versionId": "c6f20fa1-a880-4ba2-a49f-a16aa4ade430",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "731010f26ab573c08e3abc49d4f39a3820a6cabad30759cf640fa55589f967ef"
+  },
+  "id": "mocSQKnhr3wfbmkZ",
+  "tags": []
+}

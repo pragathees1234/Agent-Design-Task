@@ -1,0 +1,48 @@
+
+[
+  
+{
+  
+  
+"content_type": 
+"blog post",
+  
+  
+"outline": 
+{
+  
+  
+  
+"I": 
+"Introduction to AI in Healthcare",
+  
+  
+  
+"II": 
+"Improved Diagnosis and Treatment",
+  
+  
+  
+"III": 
+"Enhanced Patient Experience",
+  
+  
+  
+"IV": 
+"Streamlined Clinical Workflows",
+  
+  
+  
+"V": 
+"Personalized Medicine and Research",
+  
+  
+  
+"VI": 
+"Conclusion and Future Outlook"
+  
+  
+}
+  
+}
+]
